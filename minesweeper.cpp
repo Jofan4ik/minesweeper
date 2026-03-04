@@ -4,6 +4,7 @@
 #include <mmsystem.h>
 #include <shellapi.h>
 #include <cstring>
+#include <queue>
 
 #pragma comment(lib, "winmm.lib")
 #pragma comment(lib, "shell32.lib")
@@ -148,15 +149,24 @@ bool checkWin() {
     return true;
 }
 
-void openCell(int y, int x) {
-    if (y < 0 || y >= gridSize || x < 0 || x >= gridSize) return;
-    if (open[y][x] || flag[y][x]) return;
+void openCell(int startY, int startX) {
+    std::queue<std::pair<int, int>> toOpen;
+    toOpen.push({startY, startX});
 
-    open[y][x] = true;
-    if (countMines(y, x) == 0) {
-        for (int dy = -1; dy <= 1; dy++)
-            for (int dx = -1; dx <= 1; dx++)
-                openCell(y + dy, x + dx);
+    while (!toOpen.empty()) {
+        auto [y, x] = toOpen.front();
+        toOpen.pop();
+
+        if (y < 0 || y >= gridSize || x < 0 || x >= gridSize) continue;
+        if (open[y][x] || flag[y][x]) continue;
+
+        open[y][x] = true;
+
+        if (countMines(y, x) == 0) {
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                    toOpen.push({y + dy, x + dx});
+        }
     }
 }
 
