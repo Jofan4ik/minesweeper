@@ -64,8 +64,8 @@ void autoSetFlags() {
         for (int x = 0; x < gridSize; x++) {
             if (!open[y][x] || mines[y][x] || special99[y][x]) continue;
             
-            int mineCount = countMines(y, x);
-            if (mineCount == 0) continue;
+            int adjacentMines = countMines(y, x);
+            if (adjacentMines == 0) continue;
             
             int closedCount = 0;
             int flaggedCount = 0;
@@ -83,13 +83,13 @@ void autoSetFlags() {
                 }
             }
             
-            if (closedCount > 0 && (closedCount - flaggedCount) == (mineCount - flaggedCount)) {
+            if (closedCount > 0 && (closedCount - flaggedCount) == (adjacentMines - flaggedCount)) {
                 for (int dy = -1; dy <= 1; dy++) {
                     for (int dx = -1; dx <= 1; dx++) {
                         if (dy == 0 && dx == 0) continue;
                         int ny = y + dy, nx = x + dx;
                         if (ny >= 0 && ny < gridSize && nx >= 0 && nx < gridSize) {
-                            if (!open[ny][nx] && !flag[ny][nx] && flagCount < mineCount) {
+                            if (!open[ny][nx] && !flag[ny][nx] && flagCount < adjacentMines) {
                                 flag[ny][nx] = true;
                                 flagCount++;
                             }
